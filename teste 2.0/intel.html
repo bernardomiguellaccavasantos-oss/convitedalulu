@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANIVERSÁRIO DA LUÍSA</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff0f5;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #d63384;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            background-color: #ffebf3;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(214, 51, 132, 0.2);
+        }
+        
+        h2 {
+            color: #d63384;
+            border-bottom: 2px solid #d63384;
+            padding-bottom: 5px;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .family-member {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        input {
+            padding: 10px;
+            border: 1px solid #d63384;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #d63384;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #b52b6f;
+        }
+        
+        .admin-section {
+            display: none;
+        }
+        
+        .admin-login {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .admin-login button {
+            background-color: #8e24aa;
+        }
+        
+        .admin-login button:hover {
+            background-color: #6a1b9a;
+        }
+        
+        #guestList {
+            margin-top: 20px;
+        }
+        
+        .guest-item {
+            background-color: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #d63384;
+        }
+        
+        .like-button {
+            background-color: #ff4081;
+            display: block;
+            margin: 30px auto;
+            font-size: 18px;
+            padding: 15px 30px;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .like-button:hover {
+            background-color: #f50057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ANIVERSÁRIO DA LUÍSA</h1>
+            <p>Confirme sua presença para nossa festa especial!</p>
+        </header>
+        
+        <div class="section" id="guestSection">
+            <h2>Confirmar Presença</h2>
+            <form id="confirmationForm">
+                <div id="familyMembers">
+                    <div class="family-member">
+                        <input type="text" placeholder="Nome" required class="name">
+                        <input type="number" placeholder="Idade" required class="age" min="0">
+                    </div>
+                </div>
+                <button type="button" id="addMember">+ Adicionar Familiar</button>
+                <button type="submit">Confirmar Presença</button>
+            </form>
+        </div>
+        
+        <a href="https://wa.me/5511998677704?text=Ola%2C%20gostaria%20de%20saber%20mais%20sobre%20o%20seu%20trabalho%2C%20poderia%20me%20responder%20assim%20que%20dispon%C3%ADvel%3F" class="like-button">Gostou do convite da Luiza? Venha garantir o seu!</a>
+        
+        <div class="admin-login">
+            <button id="adminBtn">Acessar Área Administrativa</button>
+        </div>
+        
+        <div class="section admin-section" id="adminSection">
+            <h2>Área Administrativa</h2>
+            <div id="passwordPrompt">
+                <input type="password" id="adminPassword" placeholder="Digite a senha">
+                <button id="loginBtn">Acessar</button>
+            </div>
+            <div id="guestList" style="display: none;">
+                <h3>Lista de Convidados Confirmados</h3>
+                <div id="guestListContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Adicionar mais membros da família
+        document.getElementById('addMember').addEventListener('click', function() {
+            const familyMembers = document.getElementById('familyMembers');
+            const newMember = document.createElement('div');
+            newMember.className = 'family-member';
+            newMember.innerHTML = `
+                <input type="text" placeholder="Nome" required class="name">
+                <input type="number" placeholder="Idade" required class="age" min="0">
+            `;
+            familyMembers.appendChild(newMember);
+        });
+        
+        // Formulário de confirmação
+        document.getElementById('confirmationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameInputs = document.querySelectorAll('.name');
+            const ageInputs = document.querySelectorAll('.age');
+            const guests = [];
+            
+            for (let i = 0; i < nameInputs.length; i++) {
+                guests.push({
+                    name: nameInputs[i].value,
+                    age: ageInputs[i].value
+                });
+            }
+            
+            // Salvar no localStorage
+            const savedGuests = JSON.parse(localStorage.getItem('partyGuests')) || [];
+            savedGuests.push({
+                family: guests,
+                date: new Date().toLocaleString()
+            });
+            localStorage.setItem('partyGuests', JSON.stringify(savedGuests));
+            
+            alert('Presença confirmada com sucesso! Obrigado.');
+            document.getElementById('confirmationForm').reset();
+            document.getElementById('familyMembers').innerHTML = `
+                <div class="family-member">
+                    <input type="text" placeholder="Nome" required class="name">
+                    <input type="number" placeholder="Idade" required class="age" min="0">
+                </div>
+            `;
+        });
+        
+        // Área administrativa
+        document.getElementById('adminBtn').addEventListener('click', function() {
+            document.getElementById('adminSection').style.display = 'block';
+        });
+        
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === 'bemi2311') {
+                document.getElementById('passwordPrompt').style.display = 'none';
+                document.getElementById('guestList').style.display = 'block';
+                
+                // Carregar lista de convidados
+                const savedGuests = JSON.parse(localStorage.getItem('partyGuests')) || [];
+                const guestList = document.getElementById('guestListContent');
+                guestList.innerHTML = '';
+                
+                if (savedGuests.length === 0) {
+                    guestList.innerHTML = '<p>Nenhum convidado confirmado ainda.</p>';
+                } else {
+                    savedGuests.forEach((group, index) => {
+                        const groupDiv = document.createElement('div');
+                        groupDiv.className = 'guest-item';
+                        groupDiv.innerHTML = `<strong>Família ${index + 1}</strong> (confirmado em ${group.date})<br>`;
+                        
+                        const membersList = document.createElement('ul');
+                        group.family.forEach(member => {
+                            membersList.innerHTML += `<li>${member.name} - ${member.age} anos</li>`;
+                        });
+                        
+                        groupDiv.appendChild(membersList);
+                        guestList.appendChild(groupDiv);
+                    });
+                }
+            } else {
+                alert('Senha incorreta!');
+            }
+        });
+    </script>
+</body>
+</html>
